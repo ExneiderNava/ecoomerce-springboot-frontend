@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administración · EcoMarket</title>
+  <link rel="stylesheet" href="../CSS/estilos.css">
+  <link rel="stylesheet" href="../CSS/admin.css">
+  <script src="../main/catalogo.js" defer></script>
+  <script src="../main/datos.js" defer></script>
+  <script src="../main/admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <section class="login" id="login-view" aria-labelledby="login-title">
+    <div class="login-card">
+      <a class="brand" href="../index.html"><img src="../assets/logo.png" width="36" height="36" alt="">EcoMarket</a>
+      <h1 id="login-title">Iniciar sesión</h1>
+      <form id="login-form" method="post">
+        <label for="login-email">Correo electrónico</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" required>
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <p id="login-error" role="alert"></p>
+        <button type="submit" class="button primary">Ingresar</button>
+      </form>
+      <noscript>Activa JavaScript para acceder al panel de demostración.</noscript>
+    </div>
+  </section>
+
+  <div class="dashboard" id="dashboard-view" hidden>
+    <aside class="sidebar">
+      <div class="profile">
+        <img src="../assets/logo.png" width="60" height="60" alt="">
+        <strong>Administración EcoMarket</strong>
+        <span>admin@gamil.com</span>
+      </div>
+      <nav class="panel-menu" aria-label="Navegación del panel">
+        <a href="#resumen" data-panel="resumen">Resumen</a>
+        <a href="#productos" data-panel="productos">Productos</a>
+        <a href="#ventas" data-panel="ventas">Ventas y facturas</a>
+      </nav>
+      <div class="panel-actions">
+        <a class="button outline" href="../index.html">Volver a la tienda</a>
+        <button type="button" class="button outline" id="logout">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="admin">
+      <header class="panel-header">
+        <h1 id="admin-title" tabindex="-1">Resumen</h1>
+        <p class="note">Sesión de demostración</p>
+      </header>
+      <section id="resumen" aria-label="Resumen">
+        <dl class="metrics">
+          <div><dt>Productos</dt><dd id="metric-products">0</dd></div>
+          <div><dt>Ventas registradas</dt><dd id="metric-sales">0</dd></div>
+          <div><dt>Unidades vendidas</dt><dd id="metric-units">0</dd></div>
+          <div><dt>Importe total de prueba</dt><dd id="metric-total">$0</dd></div>
+        </dl>
+        <div class="category-summary">
+          <h2>Productos por categoría</h2>
+          <dl id="metric-categories"></dl>
+        </div>
+      </section>
+      <section id="productos" aria-label="Productos" hidden>
+      <div class="admin-heading"><button type="button" class="button primary" id="new-product">Agregar producto</button></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de productos">
+        <table><thead><tr><th scope="col">Producto</th><th scope="col">Categorías</th><th scope="col">Precio</th><th scope="col">Acciones</th></tr></thead><tbody id="product-rows"></tbody></table>
+      </div>
+    </section>
+    <section id="ventas" aria-label="Ventas y facturas" hidden>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de ventas">
+        <table><thead><tr><th scope="col">Fecha</th><th scope="col">Cliente</th><th scope="col">Total</th><th scope="col">Factura</th></tr></thead><tbody id="sales-rows"></tbody></table>
+      </div>
+    </section>
+    </main>
+  </div>
+  <dialog id="product-editor" aria-labelledby="editor-title">
+    <div class="dialog-top"><h2 id="editor-title">Agregar producto</h2><form method="dialog"><button class="close" aria-label="Cerrar editor">×</button></form></div>
+    <form id="product-form" class="admin-form">
+      <label>Nombre<input name="name" required maxlength="100"></label>
+      <label>Descripción<textarea name="description" required maxlength="500" rows="3"></textarea></label>
+      <label>Precio en COP<input name="price" type="number" required min="1" max="999999999" step="1"></label>
+      <fieldset><legend>Categorías</legend>
+        <label><input type="checkbox" name="category" value="hogar"> Hogar</label>
+        <label><input type="checkbox" name="category" value="cuidado"> Cuidado personal</label>
+        <label><input type="checkbox" name="category" value="alimentos"> Alimentos</label>
+      </fieldset>
+      <label>URL HTTPS de la imagen (opcional)<input name="image" type="url" maxlength="500" placeholder="https://…"></label>
+      <p class="note" id="existing-image" hidden>Si dejas la URL vacía, se conserva la imagen actual.</p>
+      <p id="editor-error" role="alert"></p>
+      <button type="submit" class="button primary">Guardar producto</button>
+    </form>
+  </dialog>
+  <dialog id="invoice-dialog" aria-labelledby="invoice-title">
+    <div class="dialog-top"><h2 id="invoice-title">Factura de demostración</h2><form method="dialog"><button class="close" aria-label="Cerrar factura">×</button></form></div>
+    <div class="admin-form"><pre id="invoice-text"></pre><button class="button primary" id="invoice-download" type="button">Descargar factura</button></div>
+  </dialog>
+  <div class="toast" id="admin-status" role="status"></div>
+</body>
+</html>
