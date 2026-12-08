@@ -1,19 +1,17 @@
 # EcoMarket
 
-Tienda académica de productos para el hogar, la alimentación y el cuidado personal. Está hecha con HTML, CSS y JavaScript sin dependencias de ejecución.
+Frontend académico de comercio electrónico con HTML, CSS y JavaScript.
 
-## Uso
+## Páginas
 
-Sirve la raíz del proyecto con un servidor estático para que la tienda y el administrador compartan el almacenamiento. Por ejemplo, abre el proyecto con Live Server o en GitHub Pages.
+- `index.html` muestra la portada.
+- `pages/tienda.html` contiene el catálogo, la búsqueda, los filtros, las fichas y el carrito.
+- `pages/historia.html` y `pages/contacto.html` contienen la historia y el contacto.
+- `pages/cuenta.html` permite crear una cuenta de cliente, iniciar sesión y cerrarla. Si hay una sesión de cliente, el carrito sugiere su nombre al registrar una compra de prueba.
+- `admin/index.html` conserva el panel de productos, ventas y facturas de prueba. Acceso de demostración con `admin@gamil.com` y `123456`.
 
-- `index.html` abre la tienda. Busca, filtra y ordena el catálogo, abre las fichas y añade productos al carrito.
-- `admin/index.html` abre el panel. Puedes agregar, editar y borrar productos, consultar el resumen de ventas y descargar facturas de prueba.
-- Para generar una factura de prueba, añade productos al carrito, escribe el nombre del cliente y registra la compra. La factura conserva los nombres, cantidades y precios de la compra aunque después se edite o se borre un producto.
+## Uso local
 
-La tienda, el carrito y el panel comparten datos mediante `localStorage` en el mismo navegador y origen. El acceso de demostración usa el correo `admin@gamil.com` y la contraseña `123456`. La validación está en JavaScript y la sesión dura mientras la pestaña siga abierta. Las credenciales son públicas y el panel no ofrece autenticación de servidor. Las ventas son simuladas y las facturas descargadas son comprobantes de ejemplo sin validez fiscal.
+Sirve la raíz con Live Server u otro servidor estático en localhost, o abre el sitio por HTTPS. Usa el mismo origen para todas las páginas. Los estilos compartidos están en `CSS/estilos.css`. Cada página tiene su propia hoja en `CSS/` y el JavaScript está en `main/`.
 
-## Archivos
-
-- `CSS/` contiene los estilos de la tienda y del panel.
-- `main/` contiene el catálogo inicial, la persistencia compartida y la interacción de ambas páginas.
-- `assets/` y `catalogo/` contienen las imágenes.
+El registro y el acceso de clientes son de demostración. Las cuentas se guardan en el navegador con una derivación PBKDF2 de la contraseña y una sal aleatoria. La sesión de cliente se guarda en la pestaña y es independiente de la de administración. Usa credenciales de prueba. El frontend no incluye autenticación de servidor, sincronización de cuentas entre dispositivos ni pagos reales.
