@@ -1,0 +1,5 @@
+.account { max-width: 440px; margin: 3rem auto; padding: 1.5rem; border: 1px solid var(--line); border-radius: 1rem; }
+.account h1 { color: var(--green); }
+.account form, .account-actions { display: grid; gap: .7rem; margin-top: 1rem; }
+.account p { margin-top: .75rem; }
+#account-status:empty { display: none; }

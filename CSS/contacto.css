@@ -1,0 +1,3 @@
+.contact-page { padding-block: 2rem; }
+.contact-page h1 { color: var(--green); }
+.contact-page .footer-inner p { color: var(--muted); }

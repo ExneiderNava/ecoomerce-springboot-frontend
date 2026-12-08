@@ -54,7 +54,7 @@ function getResults() {
 function cardMarkup(product) {
   return `<article class="card">
     <button class="product-image" type="button" data-detail="${escape(product.id)}" aria-label="Ver detalles de ${escape(product.name)}">
-      <img src="${escape(market.imageUrl(product.image))}" alt="" width="1024" height="1024" loading="lazy" decoding="async">
+      <img src="${escape(market.imageUrl(product.image, '../'))}" alt="" width="1024" height="1024" loading="lazy" decoding="async">
     </button>
     <div class="card-copy">
       <p>${product.categories.map(key => labels[key]).join(' · ')}</p>
@@ -94,7 +94,7 @@ function refreshCatalog() {
 function showDetail(product) {
   document.querySelector('#detail-title').textContent = product.name;
   document.querySelector('#detail-body').innerHTML = `<div class="detail">
-    <img src="${escape(market.imageUrl(product.image))}" alt="${escape(product.name)}" width="1024" height="1024">
+    <img src="${escape(market.imageUrl(product.image, '../'))}" alt="${escape(product.name)}" width="1024" height="1024">
     <div><p>${escape(product.description)}</p><p><strong>${currency.format(product.price)} COP</strong></p>
     <button type="button" class="button primary" data-add="${escape(product.id)}">Añadir al carrito</button>
     <p class="result-count" id="detail-status" role="status"></p></div>
@@ -141,7 +141,7 @@ function renderCart() {
   document.querySelector('#cart-summary').hidden = count === 0;
   document.querySelector('#subtotal').textContent = `${currency.format(subtotal)} COP`;
   cartItems.innerHTML = rows.map(({ product, quantity }) => `<article class="cart-line">
-    <img src="${escape(market.imageUrl(product.image))}" alt="" width="56" height="56">
+    <img src="${escape(market.imageUrl(product.image, '../'))}" alt="" width="56" height="56">
     <div><h3>${escape(product.name)}</h3><p>${currency.format(product.price * quantity)}</p>
       <div class="quantity" role="group" aria-label="Cantidad de ${escape(product.name)}">
         <button type="button" data-id="${escape(product.id)}" data-action="minus" aria-label="Disminuir cantidad de ${escape(product.name)}">−</button>
@@ -180,7 +180,15 @@ document.addEventListener('click', event => {
     if (cart[id] !== previous) notify('Producto añadido al carrito.');
   }
 });
-document.querySelector('#open-cart').addEventListener('click', () => { refreshData(); cartDialog.showModal(); });
+function openCart() {
+  if (cartDialog.open) return;
+  refreshData();
+  const name = document.querySelector('#customer');
+  if (!name.value) name.value = customers.current()?.name || '';
+  cartDialog.showModal();
+}
+document.querySelector('#open-cart').addEventListener('click', openCart);
+if (location.hash === '#carrito') openCart();
 cartItems.addEventListener('click', event => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
@@ -248,15 +256,5 @@ window.addEventListener('storage', event => {
 });
 window.addEventListener('pageshow', () => refreshData());
 
-const navLinks = [...document.querySelectorAll('nav a')];
-function markCurrentSection() {
-  const active = navLinks.find(link => link.hash === location.hash) || navLinks[0];
-  navLinks.forEach(link => {
-    if (link === active) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  });
-}
-window.addEventListener('hashchange', markCurrentSection);
-markCurrentSection();
 renderCatalog();
 renderCart();

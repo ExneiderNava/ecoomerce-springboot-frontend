@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi cuenta · EcoMarket</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="../CSS/estilos.css">
+  <link rel="stylesheet" href="../CSS/cuenta.css">
+  <script src="../main/clientes.js" defer></script>
+  <script src="../main/cuenta.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html"><img src="../assets/logo.png" width="36" height="36" alt="">EcoMarket</a>
+      <nav aria-label="Navegación principal">
+        <a href="../index.html">Inicio</a>
+        <a href="../pages/tienda.html">Tienda</a>
+        <a href="../pages/historia.html">Nuestra Historia</a>
+        <a href="../pages/contacto.html">Contacto</a>
+        <a href="../pages/cuenta.html" aria-current="page">Mi cuenta</a>
+      </nav>
+      <a class="cart-trigger" href="../pages/tienda.html#carrito"><svg class="cart-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l3 12h11l3-9H6M9 20h.01M18 20h.01" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="sr-only">Carrito</span></a>
+    </div>
+  </header>
+  <main id="contenido">
+    <section class="account wrap" aria-labelledby="account-title">
+  <h1 id="account-title">Mi cuenta</h1>
+  <p id="account-status" role="status"></p>
+  <div id="account-guest">
+    <p>Acceso de demostración. Usa una contraseña de prueba.</p>
+    <form id="customer-login" method="post">
+      <label for="login-email">Correo electrónico</label>
+      <input id="login-email" name="email" type="email" required maxlength="254" autocomplete="username">
+      <label for="login-password">Contraseña</label>
+      <input id="login-password" name="password" type="password" required maxlength="128" autocomplete="current-password">
+      <button type="submit" class="button primary">Iniciar sesión</button>
+    </form>
+    <details>
+      <summary>Crear una cuenta</summary>
+      <form id="customer-register" method="post">
+        <label for="register-name">Nombre</label>
+        <input id="register-name" name="name" required maxlength="80" autocomplete="name">
+        <label for="register-email">Correo electrónico</label>
+        <input id="register-email" name="email" type="email" required maxlength="254" autocomplete="email">
+        <label for="register-password">Contraseña (mínimo 8 caracteres)</label>
+        <input id="register-password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        <button type="submit" class="button outline">Registrarme</button>
+      </form>
+    </details>
+  </div>
+  <div id="account-member" hidden>
+    <p id="member-name"></p>
+    <div class="account-actions">
+      <a class="button primary" href="tienda.html">Ir a la tienda</a>
+      <button id="customer-logout" type="button" class="button outline">Cerrar sesión</button>
+    </div>
+  </div>
+  <noscript>Activa JavaScript para usar tu cuenta.</noscript>
+</section>
+  </main>
+  <footer><div class="wrap footer-inner"><p>EcoMarket</p><a href="../admin/index.html">Administración</a></div></footer>
+</body>
+</html>
