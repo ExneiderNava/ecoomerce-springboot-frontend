@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Conoce la misión, visión y valores que inspiran el proyecto EcoMarket.">
   <title>Nuestra Historia · EcoMarket</title>
   <link rel="icon" href="../assets/logo.png" type="image/png">
   <link rel="stylesheet" href="../CSS/estilos.css">
@@ -14,25 +15,39 @@
     <div class="wrap header-inner">
       <a class="brand" href="../index.html"><img src="../assets/logo.png" width="36" height="36" alt="">EcoMarket</a>
       <nav aria-label="Navegación principal">
-        <a href="../index.html">Inicio</a>
-        <a href="../pages/tienda.html">Tienda</a>
-        <a href="../pages/historia.html" aria-current="page">Nuestra Historia</a>
-        <a href="../pages/contacto.html">Contacto</a>
-        <a href="../pages/cuenta.html">Mi cuenta</a>
+        <a href="../index.html">Inicio</a><a href="tienda.html">Tienda</a>
+        <a href="historia.html" aria-current="page">Nuestra Historia</a>
+        <a href="contacto.html">Contacto</a><a href="cuenta.html">Mi cuenta</a>
       </nav>
-      <a class="cart-trigger" href="../pages/tienda.html#carrito"><svg class="cart-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l3 12h11l3-9H6M9 20h.01M18 20h.01" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="sr-only">Carrito</span></a>
+      <a class="cart-trigger" href="tienda.html#carrito" aria-label="Ir al carrito"><svg class="cart-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l3 12h11l3-9H6M9 20h.01M18 20h.01" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="sr-only">Carrito</span></a>
     </div>
   </header>
-  <main id="contenido">
-    <section id="nosotros" class="about wrap" aria-labelledby="about-title">
-      <img src="../assets/nosotros.jpg" width="1000" height="1000" loading="lazy" alt="Trío de jabones botánicos y jabonera de madera">
-      <div>
-        <h1 id="about-title">Sobre EcoMarket</h1>
-        <p>EcoMarket nació para acercar alternativas sostenibles a la vida cotidiana. En el catálogo reunimos productos para que sea más fácil incorporar opciones reutilizables en casa y en tu rutina.</p>
-        <a class="button outline" href="tienda.html">Volver al catálogo <span aria-hidden="true">↗</span></a>
+  <main id="contenido" class="story-page">
+    <section class="story-hero" aria-labelledby="story-title">
+      <div class="wrap"><p class="eyebrow">Nuestra Historia</p><h1 id="story-title">Un proyecto inspirado en vivir con más conciencia.</h1><p>EcoMarket acerca opciones reutilizables a las decisiones de todos los días.</p></div>
+    </section>
+    <section class="story-intro wrap">
+      <img src="../assets/nosotros.jpg" alt="Jabones botánicos y productos de cuidado personal reutilizables" width="1000" height="1000">
+      <div><p class="eyebrow">De una idea a una comunidad</p><h2>Pequeños cambios, una intención compartida.</h2><p>EcoMarket nació como un proyecto para hacer más visibles las alternativas sostenibles de uso cotidiano. Creemos que encontrar opciones para la cocina, el hogar y el cuidado personal puede ayudar a convertir una buena intención en un hábito posible.</p><p>Por eso reunimos en un mismo catálogo artículos reutilizables y propuestas que invitan a consumir con más información. Cada persona puede elegir lo que mejor funciona para su propia rutina.</p></div>
+    </section>
+    <section class="story-pillars" aria-label="Misión y visión">
+      <div class="wrap story-pillar-grid">
+        <article><span aria-hidden="true">01</span><h2>Misión</h2><p>Facilitar la transición hacia un estilo de vida más sostenible, acercando productos cotidianos respetuosos con el medio ambiente y haciendo más sencilla la búsqueda de alternativas reutilizables.</p></article>
+        <article><span aria-hidden="true">02</span><h2>Visión</h2><p>Ser una plataforma de referencia para quienes buscan opciones de consumo consciente y contribuir a una comunidad que valore la transparencia, la innovación y el bienestar ambiental.</p></article>
       </div>
     </section>
+    <section class="story-values wrap" aria-labelledby="values-title">
+      <div><p class="eyebrow">Lo que nos guía</p><h2 id="values-title">Nuestros valores</h2><p>El proyecto se construye con una mirada responsable sobre las decisiones de compra y la forma de presentar cada producto.</p></div>
+      <ul>
+        <li><strong>Transparencia.</strong> Descripciones claras para tomar decisiones informadas.</li>
+        <li><strong>Coherencia ecológica.</strong> Prioridad a las alternativas que buscan reducir productos desechables.</li>
+        <li><strong>Accesibilidad.</strong> Una experiencia sencilla para explorar opciones y comparar productos.</li>
+        <li><strong>Comunidad.</strong> Interés por dar visibilidad a ideas y emprendimientos con propósito sostenible.</li>
+        <li><strong>Innovación.</strong> Mejora continua de la experiencia y del catálogo.</li>
+      </ul>
+    </section>
+    <section class="story-cta wrap"><p class="eyebrow">Empieza a explorar</p><h2>Descubre alternativas para tu día a día.</h2><a class="button primary" href="tienda.html">Visitar la tienda <span aria-hidden="true">↗</span></a></section>
   </main>
-  <footer><div class="wrap footer-inner"><p>EcoMarket</p><a href="../admin/index.html">Administración</a></div></footer>
+  <footer class="site-footer"><div class="wrap footer-inner"><div><strong class="footer-brand">EcoMarket</strong><p>Compra responsable, vive sostenible.</p></div><div class="footer-actions"><a class="button outline" href="historia.html">Sobre nosotros</a><a class="button outline" href="contacto.html">Contáctanos</a></div><a class="footer-admin" href="../admin/index.html">Administración</a></div></footer>
 </body>
 </html>
