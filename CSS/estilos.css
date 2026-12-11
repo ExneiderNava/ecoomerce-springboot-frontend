@@ -76,3 +76,13 @@ dialog::backdrop { background: #102018a8; }
 .cart-trigger { display: inline-flex; align-items: center; gap: .35rem; }
 .cart-icon { width: 1.35rem; height: 1.35rem; }
 .footer-inner { flex-wrap: wrap; }
+
+.site-footer { background: var(--green); color: white; }
+.site-footer .footer-inner { flex-wrap: wrap; padding-block: 1.8rem; }
+.footer-brand { display: block; font-size: 1.2rem; }
+.site-footer .footer-inner p { color: #e1eadd; }
+.footer-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.footer-actions .outline { color: white; border-color: #ffffff80; }
+.footer-actions .outline:hover { color: var(--ink); border-color: #e6edda; }
+.footer-admin { color: #e1eadd; font-size: .88rem; }
+.footer-admin:hover { text-decoration: underline; }
