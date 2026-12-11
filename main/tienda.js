@@ -15,7 +15,8 @@ const pageSize = 8;
 const maxQuantity = 99;
 const cartKey = 'ecomarket-carrito-v1';
 
-let activeCategory = 'todo';
+const requestedCategory = new URLSearchParams(location.search).get('category');
+let activeCategory = Object.hasOwn(labels, requestedCategory) ? requestedCategory : 'todo';
 let limit = pageSize;
 let toastTimer;
 let cart = readCart();
