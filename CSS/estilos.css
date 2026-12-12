@@ -86,3 +86,17 @@ dialog::backdrop { background: #102018a8; }
 .footer-actions .outline:hover { color: var(--ink); border-color: #e6edda; }
 .footer-admin { color: #e1eadd; font-size: .88rem; }
 .footer-admin:hover { text-decoration: underline; }
+
+.header-actions { display: flex; align-items: center; gap: .55rem; }
+.header-login { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 680px) {
+  .header-actions { grid-row: 1; grid-column: 2; }
+  .header-login { min-height: 40px; padding: .55rem .7rem; font-size: .85rem; }
+}
+@media (max-width: 420px) {
+  .brand { font-size: 1.1rem; }
+  .brand img { width: 30px; height: 30px; }
+  .header-actions { gap: .25rem; }
+  .header-login { min-height: 38px; padding: .45rem .5rem; font-size: .76rem; }
+  .cart-trigger { padding: .48rem .52rem; }
+}

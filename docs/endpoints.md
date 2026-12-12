@@ -1,14 +1,14 @@
 # Endpoints que necesita el frontend de EcoMarket
 
-Propuesta para la [tarea #3](https://github.com/ExneiderNava/ecoomerce-springboot-frontend/issues/3). Cubre las pantallas actuales de la tienda, Mi cuenta y Administración, y los datos que necesitan para dejar de usar el catálogo y las cuentas de demostración que hoy se guardan en el navegador. Las rutas bajo `/api/v1` son propuestas para acordar con el equipo de Spring Boot.
+Propuesta para la [tarea #3](https://github.com/ExneiderNava/ecoomerce-springboot-frontend/issues/3). Cubre las pantallas actuales de la tienda, inicio de sesión, registro y Administración, y los datos que necesitan para dejar de usar el catálogo y las cuentas de demostración que hoy se guardan en el navegador. Las rutas bajo `/api/v1` son propuestas para acordar con el equipo de Spring Boot.
 
 ## 1. Acceso y sesiones
 
 | Método y ruta | Quién lo usa | Datos que envía | Respuesta |
 | --- | --- | --- | --- |
-| `POST /api/v1/auth/register` | Visitante desde Mi cuenta | `name`, `email`, `password` | `201` con el usuario creado. Correo repetido `409`. |
+| `POST /api/v1/auth/register` | Visitante desde la página de registro | `name`, `email`, `password` | `201` con el usuario creado. Correo repetido `409`. |
 | `POST /api/v1/auth/login` | Cliente o administrador | `email`, `password` | `200` con el usuario y una cookie de sesión. Credenciales incorrectas `401`. |
-| `GET /api/v1/auth/me` | Mi cuenta, carrito y panel | Cookie de sesión | `200` con el usuario actual. Sesión ausente o vencida `401`. |
+| `GET /api/v1/auth/me` | Login, carrito y panel | Cookie de sesión | `200` con el usuario actual. Sesión ausente o vencida `401`. |
 | `POST /api/v1/auth/logout` | Cliente o administrador | Cookie de sesión | `204`. Invalida la sesión y elimina la cookie. |
 
 El usuario devuelto tiene `id`, `name`, `email` y `role` (`CUSTOMER` o `ADMIN`). El registro público siempre crea clientes. El backend verifica el rol de administrador para cada operación del panel, guarda las contraseñas con hash y nunca devuelve el hash. Si se usa una cookie de sesión, configurarla como `HttpOnly` y `Secure` en producción. Acordar con el backend la protección CSRF para escrituras y la configuración de credenciales y CORS si ambos proyectos se sirven desde orígenes distintos.
