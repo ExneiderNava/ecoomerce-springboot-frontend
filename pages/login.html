@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inicia sesión en EcoMarket.">
+  <title>Iniciar sesión · EcoMarket</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="../CSS/estilos.css">
+  <link rel="stylesheet" href="../CSS/acceso.css">
+  <script src="../main/clientes.js" defer></script>
+  <script src="../main/login.js" defer></script>
+</head>
+<body class="access-page">
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html"><img src="../assets/logo.png" width="36" height="36" alt="">EcoMarket</a>
+      <nav aria-label="Navegación principal">
+        <a href="../index.html">Inicio</a><a href="tienda.html">Tienda</a>
+        <a href="historia.html">Nuestra Historia</a><a href="contacto.html">Contacto</a>
+      </nav>
+      <div class="header-actions"><a class="button primary header-login" href="registro.html">Crear cuenta</a></div>
+    </div>
+  </header>
+  <main id="contenido" class="access-main">
+    <section class="access-card" aria-labelledby="login-title">
+      <img class="access-logo" src="../assets/logo.png" width="58" height="58" alt="">
+      <p class="eyebrow">Tu espacio sostenible</p>
+      <h1 id="login-title">Te damos la bienvenida</h1>
+      <p class="access-intro">Inicia sesión para continuar en EcoMarket.</p>
+      <form id="login-form" class="access-form">
+        <label for="login-email">Correo electrónico</label>
+        <input id="login-email" name="email" type="email" required maxlength="254" autocomplete="username" placeholder="nombre@correo.com">
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" name="password" type="password" required maxlength="128" autocomplete="current-password" placeholder="Tu contraseña">
+        <p id="login-status" class="access-status" role="status" aria-live="polite"></p>
+        <button type="submit" class="button primary">Iniciar sesión</button>
+      </form>
+      <div id="login-success" class="access-success" hidden>
+        <p id="login-greeting"></p>
+        <a id="continue-shopping" class="button primary" href="tienda.html">Continuar a la tienda</a>
+        <button id="logout" class="button outline" type="button">Cerrar sesión</button>
+      </div>
+      <p class="access-switch">¿No tienes cuenta? <a href="registro.html">Crea una.</a></p>
+    </section>
+  </main>
+  <footer class="site-footer access-footer"><div class="wrap footer-inner"><a class="footer-admin" href="../index.html">Volver a EcoMarket</a></div></footer>
+</body>
+</html>

@@ -90,3 +90,18 @@
   .category-card img, .featured-card, .featured-photo img { transition: none; }
   .category-card:hover img, .featured-card:hover { transform: none; }
 }
+.hero {
+  display: flex;
+  min-height: clamp(280px, 28vw, 380px);
+  margin-bottom: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(#152a1766, #152a1799), url('../assets/banner.jpeg') center / cover;
+}
+.hero-copy { width: min(100%, 760px); }
+.hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; }
+.hero > .hero-copy > p:not(.eyebrow) { margin: 1rem 0 1.4rem; font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.45; color: white; }
+@media (max-width: 680px) { .hero { min-height: 280px; } }
