@@ -7,6 +7,7 @@
   <link rel="icon" href="../assets/logo.png" type="image/png">
   <link rel="stylesheet" href="../CSS/estilos.css">
   <link rel="stylesheet" href="../CSS/tienda.css">
+  <script src="../main/config.js" defer></script>
   <script src="../main/catalogo.js" defer></script>
   <script src="../main/datos.js" defer></script>
   <script src="../main/clientes.js" defer></script>
@@ -39,23 +40,25 @@
         </div>
       </div>
       <div class="toolbar">
-        <div class="filters" role="group" aria-label="Categoría">
-          <button type="button" data-category="todo" aria-pressed="true">Todos</button>
-          <button type="button" data-category="hogar" aria-pressed="false">Hogar</button>
-          <button type="button" data-category="cuidado" aria-pressed="false">Cuidado personal</button>
-          <button type="button" data-category="alimentos" aria-pressed="false">Alimentos</button>
+        <div class="filters" id="filters" role="group" aria-label="Categoría">
+          <button type="button" data-category-id="" aria-pressed="true">Todos</button>
         </div>
         <label class="sort"><span>Ordenar</span>
           <select id="sort">
             <option value="featured">Destacados</option>
-            <option value="price-up">Menor precio</option>
-            <option value="price-down">Mayor precio</option>
-            <option value="name">Nombre (A–Z)</option>
+            <option value="price-asc">Menor precio</option>
+            <option value="price-desc">Mayor precio</option>
+            <option value="name-asc">Nombre (A–Z)</option>
           </select>
         </label>
       </div>
       <noscript>Activa JavaScript para buscar productos, aplicar filtros y usar el carrito.</noscript>
+      <p id="categories-status" class="api-message" role="status" aria-live="polite" hidden></p>
       <p id="result-count" class="result-count" role="status"></p>
+      <div id="catalog-error" class="api-message api-error" role="alert" hidden>
+        <p id="catalog-error-message"></p>
+        <button type="button" id="retry-catalog" class="button outline">Reintentar</button>
+      </div>
       <div class="product-grid" id="products"></div>
       <div class="empty" id="no-results" hidden>
         <h3>No encontramos productos</h3>

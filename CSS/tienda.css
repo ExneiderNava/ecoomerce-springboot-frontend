@@ -9,6 +9,9 @@
 .sort { display: flex; align-items: center; gap: .6rem; color: var(--muted); }
 .sort select { width: auto; }
 .result-count { min-height: 1.5rem; margin-block: .85rem; color: var(--muted); font-size: .9rem; }
+.api-message { margin-block: .6rem; color: var(--muted); }
+.api-error { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 1rem; border-radius: .75rem; color: #842c24; background: #fff0ed; }
+.api-error .button { flex-shrink: 0; }
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .card { display: flex; flex-direction: column; min-width: 0; border-radius: 1.1rem; border: 1px solid var(--line); background: #ffffff; animation: appear .28s ease both; }
 .card:hover { box-shadow: 0 10px 28px #203b2618; }
@@ -71,6 +74,7 @@
 @media (max-width: 680px) {
   .section-heading, .toolbar { flex-direction: column; align-items: flex-start; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  .api-error { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 400px) {
   .card-copy { padding: .65rem; }
