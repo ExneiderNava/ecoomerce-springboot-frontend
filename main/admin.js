@@ -72,8 +72,7 @@
 
   document.querySelector('#logout').addEventListener('click', async () => {
     await customers.logout();
-    history.replaceState(null, '', location.pathname + location.search);
-    await showSession(true);
+    location.href = '../index.html';
   });
   window.addEventListener('hashchange', () => { if (adminUser) showPanel(true); });
 
