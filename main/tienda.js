@@ -8,7 +8,6 @@ const detailDialog = document.querySelector('#product-dialog');
 const cartItems = document.querySelector('#cart-items');
 const toast = document.querySelector('#toast');
 const { money: currency, escape } = market;
-const apiBaseUrl = API_BASE_URL.replace(/\/+$/, '');
 const pageSize = 8;
 const maxQuantity = 99;
 const cartKey = 'ecomarket-carrito-v1';
@@ -26,6 +25,13 @@ let toastTimer;
 let cart = readCart();
 const productsById = new Map();
 
+// Placeholder neutro (sin imagen local) que respeta el hueco del contenedor.
+function placeholderMarkup(label = 'Sin imagen') {
+  return '<span class="product-placeholder" role="img" aria-label="' + escape(label) +
+    '" style="display:grid;place-items:center;width:100%;height:100%;min-height:120px;background:#eef3e8;color:#506356;font-size:.8rem;border-radius:.4rem;">' +
+    escape(label) + '</span>';
+}
+
 function readCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(cartKey) || '{}');
@@ -34,54 +40,11 @@ function readCart() {
       /^\d+$/.test(id) && Number(id) > 0
       && Number.isInteger(quantity) && quantity > 0 && quantity <= maxQuantity
     ));
-  } catch {
-    return {};
-  }
+  } catch { return {}; }
 }
 
 function saveCart() {
-  try {
-    localStorage.setItem(cartKey, JSON.stringify(cart));
-  } catch {
-    // El carrito en memoria sigue disponible aunque el navegador bloquee el almacenamiento.
-  }
-}
-
-function apiError(message, status) {
-  const error = new Error(message);
-  error.status = status;
-  return error;
-}
-
-async function apiGet(path, signal) {
-  let response;
-  try {
-    response = await fetch(apiBaseUrl + path, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal
-    });
-  } catch (error) {
-    if (error.name === 'AbortError') throw error;
-    throw new Error('No se pudo conectar con Spring Boot. Comprueba que esté ejecutándose en localhost:8080.');
-  }
-
-  let body = null;
-  try {
-    body = await response.json();
-  } catch {
-    body = null;
-  }
-
-  if (!response.ok) {
-    const message = typeof body?.message === 'string'
-      ? body.message
-      : 'El servidor respondió con el estado ' + response.status + '.';
-    throw apiError(message, response.status);
-  }
-
-  if (body === null) throw new Error('El backend respondió con un formato JSON no válido.');
-  return body;
+  try { localStorage.setItem(cartKey, JSON.stringify(cart)); } catch { /* noop */ }
 }
 
 function categoryKey(value) {
@@ -97,69 +60,46 @@ function mapApiCategory(item) {
   if (!item || item.id == null || !item.name) {
     throw new Error('El backend devolvió una categoría incompleta.');
   }
-  return {
-    id: String(item.id),
-    name: String(item.name),
-    slug: String(item.slug || categoryKey(item.name))
-  };
+  return { id: String(item.id), name: String(item.name), slug: String(item.slug || categoryKey(item.name)) };
 }
 
 function mapApiProduct(item) {
   if (!item || item.id == null || !item.name) {
     throw new Error('El backend devolvió un producto incompleto.');
   }
-
   const price = Number(item.priceCop);
   if (!Number.isFinite(price) || price < 0) {
     throw new Error('El backend devolvió un precio de producto no válido.');
   }
-
   const categoryItems = Array.isArray(item.categories) ? item.categories : [];
   const categoryNames = categoryItems.map(category =>
     typeof category === 'string' ? category : String(category?.name || category?.slug || '')
   ).filter(Boolean);
-
   return {
-    id: String(item.id),
-    name: String(item.name),
+    id: String(item.id), name: String(item.name),
     description: String(item.description || ''),
-    price,
-    image: String(item.imageUrl || ''),
-    categoryNames
+    price, image: String(item.imageUrl || ''), categoryNames
   };
 }
 
-function imageSource(value) {
-  const source = String(value || '').trim();
-  if (!source) return '../assets/logo.png';
-
-  try {
-    if (/^https?:\/\//i.test(source)) {
-      const absolute = new URL(source);
-      return ['http:', 'https:'].includes(absolute.protocol) ? absolute.href : '../assets/logo.png';
-    }
-
-    if (source.startsWith('catalogo/')) {
-      return '../' + source.split('/').map(encodeURIComponent).join('/');
-    }
-    if (!source.includes('/') && /\.(?:png|jpe?g|webp|gif|avif)$/i.test(source)) {
-      return '../catalogo/' + encodeURIComponent(source);
-    }
-
-    const backendOrigin = new URL(apiBaseUrl).origin;
-    if (source.startsWith('/')) return new URL(source, backendOrigin).href;
-    if (source.startsWith('./') || source.startsWith('../')) return new URL(source, location.href).href;
-    return new URL(source, backendOrigin + '/').href;
-  } catch {
-    return '../assets/logo.png';
-  }
+function productImageMarkup(product, alt = '') {
+  const src = api.productImageUrl(product.image);
+  if (!src) return placeholderMarkup();
+  return '<img data-fallback src="' + escape(src) + '" alt="' + escape(alt) +
+    '" width="1024" height="1024" loading="lazy" decoding="async">';
 }
 
 function attachImageFallback(container) {
   container.querySelectorAll('img[data-fallback]').forEach(image => {
     image.addEventListener('error', () => {
       image.removeAttribute('data-fallback');
-      image.src = '../assets/logo.png';
+      const parent = image.parentElement;
+      if (parent) {
+        image.remove();
+        parent.insertAdjacentHTML('beforeend', placeholderMarkup());
+      } else {
+        image.remove();
+      }
     }, { once: true });
   });
 }
@@ -184,20 +124,13 @@ function renderCategoryFilters() {
   const selectedCategory = categories.find(category => {
     const slug = categoryKey(category.slug);
     const name = categoryKey(category.name);
-    return slug === selectedKey
-      || name === selectedKey
-      || slug.split('-').includes(selectedKey)
-      || name.split('-').includes(selectedKey);
+    return slug === selectedKey || name === selectedKey
+      || slug.split('-').includes(selectedKey) || name.split('-').includes(selectedKey);
   });
-
   activeCategoryId = selectedCategory ? selectedCategory.id : '';
   const buttons = [createCategoryButton('', 'Todos', activeCategoryId === '')];
   categories.forEach(category => {
-    buttons.push(createCategoryButton(
-      category.id,
-      category.name,
-      category.id === activeCategoryId
-    ));
+    buttons.push(createCategoryButton(category.id, category.name, category.id === activeCategoryId));
   });
   filters.replaceChildren(...buttons);
 }
@@ -205,7 +138,7 @@ function renderCategoryFilters() {
 async function loadCategories() {
   const status = document.querySelector('#categories-status');
   try {
-    const response = await apiGet('/categories');
+    const response = await api.apiGet('/categories');
     if (!Array.isArray(response)) throw new Error('El backend no devolvió una lista de categorías.');
     categories = response.map(mapApiCategory);
     renderCategoryFilters();
@@ -227,15 +160,12 @@ async function loadCategories() {
 
 function productCardMarkup(product) {
   const categoryText = product.categoryNames.length
-    ? product.categoryNames.map(escape).join(' · ')
-    : 'Sin categoría';
-
+    ? product.categoryNames.map(escape).join(' · ') : 'Sin categoría';
   return [
     '<article class="card">',
     '<button class="product-image" type="button" data-detail="', escape(product.id),
     '" aria-label="Ver detalles de ', escape(product.name), '">',
-    '<img data-fallback src="', escape(imageSource(product.image)),
-    '" alt="" width="1024" height="1024" loading="lazy" decoding="async">',
+    productImageMarkup(product),
     '</button>',
     '<div class="card-copy"><p>', categoryText, '</p>',
     '<h3>', escape(product.name), '</h3>',
@@ -248,9 +178,7 @@ function productCardMarkup(product) {
 
 function catalogQuery(page) {
   const params = new URLSearchParams({
-    page: String(page),
-    size: String(pageSize),
-    sort: sort.value
+    page: String(page), size: String(pageSize), sort: sort.value
   });
   const query = search.value.trim();
   if (query) params.set('q', query);
@@ -285,12 +213,11 @@ async function loadCatalog(page, append) {
   }
 
   try {
-    const response = await apiGet('/products?' + catalogQuery(page), controller.signal);
+    const response = await api.apiGet('/products?' + catalogQuery(page), { signal: controller.signal });
     if (requestId !== catalogRequestSequence) return;
     if (!response || !Array.isArray(response.items)) {
       throw new Error('El backend no devolvió una página de productos válida.');
     }
-
     const products = response.items.map(mapApiProduct);
     products.forEach(product => productsById.set(product.id, product));
 
@@ -302,8 +229,7 @@ async function loadCatalog(page, append) {
     currentPage = Number.isInteger(Number(response.page)) ? Number(response.page) : page;
     totalPages = Number.isInteger(Number(response.totalPages)) ? Number(response.totalPages) : 0;
     const totalItems = Number.isFinite(Number(response.totalItems))
-      ? Number(response.totalItems)
-      : grid.children.length;
+      ? Number(response.totalItems) : grid.children.length;
 
     grid.hidden = grid.children.length === 0;
     document.querySelector('#no-results').hidden = totalItems !== 0;
@@ -356,17 +282,16 @@ async function showDetail(productId) {
   if (!detailDialog.open) detailDialog.showModal();
 
   try {
-    const data = await apiGet('/products/' + encodeURIComponent(productId));
+    const data = await api.apiGet('/products/' + encodeURIComponent(productId));
     const product = mapApiProduct(data);
     productsById.set(product.id, product);
     title.textContent = product.name;
     const categoriesText = product.categoryNames.length
-      ? product.categoryNames.map(escape).join(' · ')
-      : 'Sin categoría';
+      ? product.categoryNames.map(escape).join(' · ') : 'Sin categoría';
+    const imgMarkup = productImageMarkup(product, product.name);
     body.innerHTML = [
       '<div class="detail">',
-      '<img data-fallback src="', escape(imageSource(product.image)), '" alt="', escape(product.name),
-      '" width="1024" height="1024">',
+      '<div class="detail-media">', imgMarkup, '</div>',
       '<div><p>', escape(product.description), '</p>',
       '<p><span>', categoriesText, '</span></p>',
       '<p><strong>', currency.format(product.price), ' COP</strong></p>',
@@ -384,9 +309,7 @@ async function showDetail(productId) {
 
 function getCartRows() {
   return Object.entries(cart).map(([id, quantity]) => ({
-    id,
-    quantity,
-    product: productsById.get(id) || null
+    id, quantity, product: productsById.get(id) || null
   }));
 }
 
@@ -407,9 +330,9 @@ function renderCart() {
         '" data-action="remove">Quitar</button></article>'
       ].join('');
     }
+    const img = productImageMarkup(product, '');
     return [
-      '<article class="cart-line"><img data-fallback src="', escape(imageSource(product.image)),
-      '" alt="" width="56" height="56">',
+      '<article class="cart-line"><div class="cart-thumb">', img, '</div>',
       '<div><h3>', escape(product.name), '</h3><p>', currency.format(product.price * quantity), '</p>',
       '<div class="quantity" role="group" aria-label="Cantidad de ', escape(product.name), '">',
       '<button type="button" data-id="', escape(id),
@@ -439,35 +362,24 @@ function updateCart(id, quantity) {
 
 async function hydrateMissingCartItems() {
   const missingIds = Object.keys(cart).filter(id => !productsById.has(id));
-  if (missingIds.length === 0) {
-    renderCart();
-    return;
-  }
-
+  if (missingIds.length === 0) { renderCart(); return; }
   const feedback = document.querySelector('#cart-feedback');
   feedback.textContent = 'Cargando los productos guardados en el carrito…';
   const results = await Promise.all(missingIds.map(async id => {
     try {
-      return { id, product: mapApiProduct(await apiGet('/products/' + encodeURIComponent(id))) };
-    } catch (error) {
-      return { id, error };
-    }
+      return { id, product: mapApiProduct(await api.apiGet('/products/' + encodeURIComponent(id))) };
+    } catch (error) { return { id, error }; }
   }));
 
   let removedUnavailable = false;
   let connectionFailed = false;
   results.forEach(result => {
     if (result.product) productsById.set(result.product.id, result.product);
-    else if (result.error.status === 404) {
-      delete cart[result.id];
-      removedUnavailable = true;
-    } else {
-      connectionFailed = true;
-    }
+    else if (result.error.status === 404) { delete cart[result.id]; removedUnavailable = true; }
+    else { connectionFailed = true; }
   });
   if (removedUnavailable) saveCart();
   renderCart();
-
   if (connectionFailed) feedback.textContent = 'No se pudieron actualizar algunos productos del carrito.';
   else if (removedUnavailable) feedback.textContent = 'Quitamos del carrito productos que ya no están disponibles.';
   else feedback.textContent = '';
@@ -537,84 +449,56 @@ cartItems.addEventListener('click', event => {
   focusTarget.focus();
 });
 
+// Checkout sigue en mock hasta Fase 3 (POST /orders).
 document.querySelector('#checkout').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
   const button = form.querySelector('button[type="submit"]');
   const feedback = document.querySelector('#cart-feedback');
   const customer = String(new FormData(form).get('customer') || '').trim();
-  if (!customer) {
-    feedback.textContent = 'Escribe el nombre del cliente.';
-    return;
-  }
+  if (!customer) { feedback.textContent = 'Escribe el nombre del cliente.'; return; }
 
-  const originalRows = getCartRows();
-  if (!originalRows.length || originalRows.some(row => !row.product)) {
+  const rows = getCartRows();
+  if (!rows.length || rows.some(row => !row.product)) {
     feedback.textContent = 'Espera a que se carguen todos los productos del carrito.';
     return;
   }
 
-  const originalPrices = JSON.stringify(originalRows.map(row => [row.id, row.quantity, row.product.price]));
   button.disabled = true;
-  feedback.textContent = 'Verificando precios actuales…';
+  feedback.textContent = 'Registrando compra…';
+  const idempotencyKey = crypto.randomUUID();
 
   try {
-    const freshProducts = await Promise.all(originalRows.map(async row =>
-      mapApiProduct(await apiGet('/products/' + encodeURIComponent(row.id)))
-    ));
-    freshProducts.forEach(product => productsById.set(product.id, product));
-    const currentRows = getCartRows();
-    const currentPrices = JSON.stringify(currentRows.map(row => [row.id, row.quantity, row.product?.price]));
-    if (currentRows.some(row => !row.product) || currentPrices !== originalPrices) {
-      renderCart();
-      feedback.textContent = 'El catálogo cambió. Revisa los precios antes de continuar.';
-      return;
-    }
-
-    const state = market.read();
-    const lines = currentRows.map(row => ({
-      name: row.product.name,
-      price: row.product.price,
-      quantity: row.quantity
-    }));
-    const sale = {
-      id: crypto.randomUUID(),
-      date: new Date().toISOString(),
-      customer,
-      lines,
-      total: lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
+    const payload = {
+      items: rows.map(row => ({ productId: Number(row.id), quantity: row.quantity })),
+      customerName: customer
     };
-
-    try {
-      market.write({ ...state, sales: [...state.sales, sale] });
-    } catch {
-      feedback.textContent = 'El navegador no pudo registrar la compra de prueba.';
-      return;
-    }
+    const order = await api.apiPost('/orders', payload, {
+      headers: { 'Idempotency-Key': idempotencyKey }
+    });
 
     Object.keys(cart).forEach(id => delete cart[id]);
     saveCart();
     form.reset();
     renderCart();
+
     const download = document.createElement('button');
     download.type = 'button';
     download.className = 'button outline';
-    download.textContent = 'Descargar factura de prueba';
-    download.addEventListener('click', () => market.download(sale));
-    feedback.replaceChildren('Compra de prueba registrada. ', download);
+    download.textContent = 'Descargar factura';
+    download.addEventListener('click', () => market.download(order));
+    feedback.replaceChildren('Compra registrada (' + (order.invoiceNumber || order.id) + '). ', download);
     download.focus();
+    toast.textContent = 'Compra registrada.';
   } catch (error) {
-    feedback.textContent = error.message || 'No fue posible validar los productos con el backend.';
+    feedback.textContent = error.message || 'No se pudo registrar la compra.';
   } finally {
     button.disabled = false;
   }
 });
 
 window.addEventListener('storage', event => {
-  if (event.key === cartKey) {
-    cart = readCart();
-    renderCart();
-  }
+  if (event.key === cartKey) { cart = readCart(); renderCart(); }
 });
 
 async function initializeShop() {
@@ -623,9 +507,7 @@ async function initializeShop() {
   renderCart();
 }
 
-window.addEventListener('pageshow', event => {
-  if (event.persisted) void initializeShop();
-});
+window.addEventListener('pageshow', event => { if (event.persisted) void initializeShop(); });
 
 renderCart();
 void initializeShop();

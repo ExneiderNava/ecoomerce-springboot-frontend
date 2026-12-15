@@ -1,52 +1,82 @@
+// Autenticación de clientes contra /api/v1/auth/* con JWT en sessionStorage.
 const customers = (() => {
-  const accountsKey = 'ecomarket-clientes-v1';
-  const sessionKey = 'ecomarket-cliente-activo';
-  const normalize = email => email.trim().toLowerCase();
-  const readAccounts = () => JSON.parse(localStorage.getItem(accountsKey) || '[]');
+  const storageKey = 'ecomarket-auth-v1';
 
-  const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-  async function derive(password, salt) {
-    const encoder = new TextEncoder();
-    const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
-    const saltBytes = Uint8Array.from(salt.match(/.{2}/g), byte => parseInt(byte, 16));
-    const hash = await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', salt: saltBytes, iterations: 600000, hash: 'SHA-256' }, key, 256
-    );
-    return hex(new Uint8Array(hash));
+  function readSession() {
+    try {
+      const raw = sessionStorage.getItem(storageKey);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      return data && typeof data.token === 'string' && data.user ? data : null;
+    } catch { return null; }
+  }
+
+  function writeSession(data) {
+    try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch { /* noop */ }
+  }
+
+  function clearSession() {
+    try { sessionStorage.removeItem(storageKey); } catch { /* noop */ }
   }
 
   async function register(name, email, password) {
-    const address = normalize(email);
-    const displayName = name.trim();
-    if (!displayName || password.length < 8) return 'Escribe tu nombre y usa al menos 8 caracteres.';
-    const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-    const hash = await derive(password, salt);
-    const accounts = readAccounts();
-    if (accounts.some(account => account.email === address)) return 'Ya existe una cuenta con ese correo.';
-    localStorage.setItem(accountsKey, JSON.stringify([...accounts, { name: displayName, email: address, salt, hash }]));
-    return '';
-  }
-
-  async function login(email, password) {
-    const account = readAccounts().find(item => item.email === normalize(email));
-    if (!account || await derive(password, account.salt) !== account.hash) return false;
-    sessionStorage.setItem(sessionKey, account.email);
-    return true;
-  }
-
-  function current() {
+    const displayName = String(name || '').trim();
+    const address = String(email || '').trim();
+    if (!displayName || !address || String(password || '').length < 6) {
+      return 'Escribe tu nombre, un correo válido y una contraseña de al menos 6 caracteres.';
+    }
     try {
-      const email = sessionStorage.getItem(sessionKey);
-      const account = email && readAccounts().find(item => item.email === email);
-      return account ? { name: account.name, email: account.email } : null;
-    } catch {
-      return null;
+      await api.apiPost('/auth/register', { name: displayName, email: address, password }, { auth: false });
+      return '';
+    } catch (error) {
+      if (error.status === 409) return 'Ya existe una cuenta con ese correo.';
+      if (error.status === 400 && error.fieldErrors) {
+        const first = Object.values(error.fieldErrors)[0];
+        return first || 'Revisa los datos ingresados.';
+      }
+      return error.message || 'No se pudo crear la cuenta.';
     }
   }
 
-  function logout() {
-    sessionStorage.removeItem(sessionKey);
+  async function login(email, password) {
+    try {
+      const data = await api.apiPost('/auth/login', { email: String(email || '').trim(), password }, { auth: false });
+      if (!data || typeof data.token !== 'string' || !data.user) {
+        return { ok: false, message: 'Respuesta inesperada del servidor.' };
+      }
+      writeSession({ token: data.token, tokenType: data.tokenType || 'Bearer', expiresIn: data.expiresIn, user: data.user });
+      return { ok: true, user: data.user };
+    } catch (error) {
+      // El backend actual devuelve 404 en credenciales inválidas (ResourceNotFoundException);
+      // tratamos 404 y 401 como credenciales incorrectas.
+      if (error.status === 401 || error.status === 404) {
+        return { ok: false, message: 'Correo o contraseña incorrectos.' };
+      }
+      return { ok: false, message: error.message || 'No se pudo iniciar sesión.' };
+    }
   }
 
-  return { register, login, current, logout };
+  async function logout() {
+    try { await api.apiPost('/auth/logout', undefined, { auth: true }); } catch { /* noop */ }
+    clearSession();
+  }
+
+  async function current() {
+    const session = readSession();
+    if (!session) return null;
+    try {
+      const user = await api.apiGet('/auth/me');
+      if (user && user.email) {
+        writeSession({ ...session, user });
+        return user;
+      }
+      return session.user;
+    } catch {
+      return session.user; // si /me falla, mantenemos el usuario guardado
+    }
+  }
+
+  function token() { return readSession()?.token || ''; }
+
+  return { register, login, logout, current, token, readSession, clearSession };
 })();

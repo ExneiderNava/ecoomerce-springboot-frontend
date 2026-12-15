@@ -19,14 +19,9 @@
     status.textContent = '';
     try {
       const message = await customers.register(
-        fields.get('name'),
-        fields.get('email'),
-        fields.get('password')
+        fields.get('name'), fields.get('email'), fields.get('password')
       );
-      if (message) {
-        status.textContent = message;
-        return;
-      }
+      if (message) { status.textContent = message; return; }
       form.reset();
       form.hidden = true;
       success.hidden = false;

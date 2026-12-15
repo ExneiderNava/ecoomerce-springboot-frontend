@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,9 +9,12 @@
   <link rel="icon" href="../assets/logo.png" type="image/png">
   <link rel="stylesheet" href="../CSS/estilos.css">
   <link rel="stylesheet" href="../CSS/acceso.css">
+  <script src="../main/config.js" defer></script>
+  <script src="../main/api.js" defer></script>
   <script src="../main/clientes.js" defer></script>
-  <script src="../main/registro.js" defer></script>
+  <script src="../main/login.js" defer></script>
 </head>
+
 <body class="access-page">
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header class="header">
@@ -31,13 +35,17 @@
       <p class="access-intro">Guarda tu nombre para facilitar tu experiencia de compra.</p>
       <form id="register-form" class="access-form">
         <label for="register-name">Nombre</label>
-        <input id="register-name" name="name" type="text" required maxlength="80" autocomplete="name" placeholder="Tu nombre">
+        <input id="register-name" name="name" type="text" required maxlength="80" autocomplete="name"
+          placeholder="Tu nombre">
         <label for="register-email">Correo electrónico</label>
-        <input id="register-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="nombre@correo.com">
+        <input id="register-email" name="email" type="email" required maxlength="254" autocomplete="email"
+          placeholder="nombre@correo.com">
         <label for="register-password">Contraseña</label>
-        <input id="register-password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+        <input id="register-password" name="password" type="password" required minlength="8" maxlength="128"
+          autocomplete="new-password" placeholder="Mínimo 8 caracteres">
         <label for="confirm-password">Confirma tu contraseña</label>
-        <input id="confirm-password" name="confirmPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Repite tu contraseña">
+        <input id="confirm-password" name="confirmPassword" type="password" required minlength="8" maxlength="128"
+          autocomplete="new-password" placeholder="Repite tu contraseña">
         <p id="register-status" class="access-status" role="status" aria-live="polite"></p>
         <button type="submit" class="button primary">Crear cuenta</button>
       </form>
@@ -48,6 +56,9 @@
       <p class="access-switch">¿Ya tienes cuenta? <a href="login.html">Inicia sesión.</a></p>
     </section>
   </main>
-  <footer class="site-footer access-footer"><div class="wrap footer-inner"><a class="footer-admin" href="../index.html">Volver a EcoMarket</a></div></footer>
+  <footer class="site-footer access-footer">
+    <div class="wrap footer-inner"><a class="footer-admin" href="../index.html">Volver a EcoMarket</a></div>
+  </footer>
 </body>
+
 </html>

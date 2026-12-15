@@ -4,11 +4,12 @@
   const success = document.querySelector('#login-success');
   const greeting = document.querySelector('#login-greeting');
 
-  function renderSession() {
-    const user = customers.current();
+  async function renderSession() {
+    const user = await customers.current();
     form.hidden = Boolean(user);
     success.hidden = !user;
     if (user) greeting.textContent = 'Sesión iniciada como ' + user.name + '.';
+    if (user && user.role === 'ADMIN') { location.href = '../admin/index.html'; return; }
   }
 
   if (new URLSearchParams(location.search).has('created')) {
@@ -21,16 +22,19 @@
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     status.textContent = '';
-
     try {
       const fields = new FormData(form);
-      const signedIn = await customers.login(fields.get('email'), fields.get('password'));
-      if (!signedIn) {
-        status.textContent = 'Correo o contraseña incorrectos.';
+      const result = await customers.login(fields.get('email'), fields.get('password'));
+      if (!result.ok) { status.textContent = result.message; return; }
+
+      // Si es administrador, ir directo al panel.
+      if (result.user && result.user.role === 'ADMIN') {
+        location.href = '../admin/index.html';
         return;
       }
+
       form.reset();
-      renderSession();
+      await renderSession();
       document.querySelector('#continue-shopping').focus();
     } catch {
       status.textContent = 'No se pudo iniciar sesión. Inténtalo de nuevo.';
@@ -39,12 +43,12 @@
     }
   });
 
-  document.querySelector('#logout').addEventListener('click', () => {
-    customers.logout();
+  document.querySelector('#logout').addEventListener('click', async () => {
+    await customers.logout();
     status.textContent = 'Sesión cerrada.';
-    renderSession();
+    await renderSession();
     document.querySelector('#login-email').focus();
   });
 
-  renderSession();
+  void renderSession();
 })();
