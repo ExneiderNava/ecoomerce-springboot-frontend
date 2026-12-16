@@ -101,9 +101,29 @@
     <div id="cart-feedback" role="status" class="cart-feedback"></div>
     <div class="cart-summary" id="cart-summary" hidden>
       <div><strong>Subtotal</strong><strong id="subtotal"></strong></div>
-      <form id="checkout"><label for="customer">Nombre del cliente</label><input type="text" id="customer"
-          name="customer" required maxlength="80" autocomplete="name"><button type="submit"
-          class="button primary">Registrar compra de prueba</button></form>
+            <form id="checkout">
+        <label for="nombres">Nombres</label>
+        <input type="text" id="nombres" name="nombres" required maxlength="100" autocomplete="given-name">
+
+        <label for="apellidos">Apellidos</label>
+        <input type="text" id="apellidos" name="apellidos" required maxlength="100" autocomplete="family-name">
+
+        <label for="email">Correo electrónico</label>
+        <input type="email" id="email" name="email" required maxlength="150" autocomplete="email">
+
+        <label for="phone">Teléfono (opcional)</label>
+        <input type="tel" id="phone" name="phone" maxlength="30" autocomplete="tel">
+
+        <label for="metodoPago">Método de pago</label>
+        <select id="metodoPago" name="metodoPago">
+          <option value="Credit Card / Digital">Tarjeta de crédito / Digital</option>
+          <option value="Tarjeta Débito">Tarjeta débito</option>
+          <option value="PSE">PSE</option>
+          <option value="Efectivo">Efectivo</option>
+        </select>
+
+        <button type="submit" class="button primary">Registrar compra</button>
+      </form>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status"></div>

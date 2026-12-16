@@ -37,13 +37,20 @@
     if (moveFocus) heading.focus();
   }
 
-  async function showSession(moveFocus = false) {
+    async function showSession(moveFocus = false) {
     const session = customers.readSession();
     const isAdmin = session && session.user && session.user.role === 'ADMIN';
     adminUser = isAdmin ? session.user : null;
+    const adminEmail = document.querySelector('#admin-email');
+    if (adminEmail) adminEmail.textContent = adminUser?.email || '';
     loginView.hidden = isAdmin;
     dashboard.hidden = !isAdmin;
     if (isAdmin) {
+      const me = await customers.current();
+      if (me) {
+        adminUser = me;
+        if (adminEmail) adminEmail.textContent = me.email || '';
+      }
       showPanel(moveFocus);
       await render();
     } else if (moveFocus) {
@@ -115,15 +122,16 @@
     document.querySelector('#metric-categories').replaceChildren(...rows);
   }
 
-  function renderProducts(items) {
+    function renderProducts(items) {
     productRows.innerHTML = items.map(product => `<tr>
       <th scope="row"><img src="${escape(api.productImageUrl(product.imageUrl) || '')}" alt="" width="42" height="42"> ${escape(product.name)}</th>
       <td>${escape((product.categories || []).map(c => c.name).join(', '))}</td>
       <td>${money.format(product.priceCop)}</td>
+      <td>${escape(product.Stock ?? product.stock ?? 0)}</td>
       <td><div class="row-actions">
         <button type="button" class="button outline" data-edit="${escape(product.id)}">Editar</button>
         <button type="button" class="button outline danger" data-delete="${escape(product.id)}">Borrar</button>
-      </div></td></tr>`).join('') || '<tr><td colspan="4">Todavía no hay productos.</td></tr>';
+      </div></td></tr>`).join('') || '<tr><td colspan="5">Todavía no hay productos.</td></tr>';
   }
 
   function renderSales(sales) {
@@ -144,10 +152,11 @@
       form.elements.namedItem('name').value = product.name;
       form.elements.namedItem('description').value = product.description;
       form.elements.namedItem('price').value = product.priceCop;
+      form.elements.namedItem('stock').value = product.Stock ?? product.stock ?? 0;
       form.elements.namedItem('image').value = product.imageUrl || '';
-      const ids = (product.categories || []).map(c => String(c.id));
+      const selectedCategoryId = product.categories?.[0]?.id != null ? String(product.categories[0].id) : '';
       for (const input of form.querySelectorAll('[name="category"]')) {
-        input.checked = ids.includes(input.value);
+        input.checked = input.value === selectedCategoryId;
       }
     }
     editor.showModal();
@@ -157,15 +166,18 @@
   document.querySelector('#new-product').addEventListener('click', () => openEditor());
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    const fields = new FormData(form);
+        const fields = new FormData(form);
     const name = fields.get('name').trim();
     const description = fields.get('description').trim();
     const price = Number(fields.get('price'));
-    const selected = fields.getAll('category').map(Number).filter(id => Number.isInteger(id) && id > 0);
+    const stockRaw = fields.get('stock');
+    const stock = stockRaw === null || String(stockRaw).trim() === '' ? NaN : Number(stockRaw);
+    const categoryId = Number(fields.get('category'));
+    const selected = Number.isInteger(categoryId) && categoryId > 0 ? [categoryId] : [];
     const image = fields.get('image').trim();
 
-    if (!name || !description || !selected.length || !Number.isInteger(price) || price < 1 || price > 999999999) {
-      error.textContent = 'Completa el nombre, la descripción, el precio y al menos una categoría.';
+    if (!name || !description || !selected.length || !Number.isInteger(price) || price < 1 || price > 999999999 || !Number.isInteger(stock) || stock < 0) {
+      error.textContent = 'Completa el nombre, la descripción, el precio, la cantidad en stock (0 o mayor) y la categoría.';
       return;
     }
     if (image && !image.startsWith('https://')) {
@@ -173,7 +185,7 @@
       return;
     }
     const payload = {
-      name, description, priceCop: price,
+      name, description, priceCop: price, Stock: stock,
       imageUrl: image || (editingId ? (form.dataset.currentImage || '') : ''),
       categoryIds: selected, active: true
     };

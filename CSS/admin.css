@@ -51,7 +51,8 @@ tbody img { display: inline-block; vertical-align: middle; object-fit: cover; bo
 .admin-form textarea { font: inherit; padding: .65rem; border: 1px solid var(--line); border-radius: .65rem; resize: vertical; }
 .admin-form fieldset { display: flex; flex-wrap: wrap; gap: .7rem; border: 1px solid var(--line); border-radius: .65rem; }
 .admin-form fieldset label { display: flex; align-items: center; }
-.admin-form input[type="checkbox"] { width: auto; min-height: auto; accent-color: var(--green); }
+.admin-form input[type="checkbox"],
+.admin-form input[type="radio"] { width: auto; min-height: auto; accent-color: var(--green); }
 .admin-form .button { justify-self: start; }
 #invoice-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 680px) {

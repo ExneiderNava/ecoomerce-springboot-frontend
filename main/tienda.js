@@ -388,8 +388,20 @@ async function hydrateMissingCartItems() {
 function openCart() {
   if (cartDialog.open) return;
   cartDialog.showModal();
-  const name = document.querySelector('#customer');
-  if (!name.value) name.value = customers.current()?.name || '';
+    const sessionUser = customers.readSession()?.user;
+  if (sessionUser) {
+    const nombresInput = document.querySelector('#nombres');
+    const apellidosInput = document.querySelector('#apellidos');
+    const emailInput = document.querySelector('#email');
+    const parts = String(sessionUser.name || '').trim().split(/\s+/);
+    if (nombresInput && !nombresInput.value && parts[0]) nombresInput.value = parts[0];
+    if (apellidosInput && !apellidosInput.value && parts.length > 1) {
+      apellidosInput.value = parts.slice(1).join(' ');
+    }
+    if (emailInput && !emailInput.value && sessionUser.email) {
+      emailInput.value = sessionUser.email;
+    }
+  }
   void hydrateMissingCartItems();
 }
 
@@ -455,8 +467,18 @@ document.querySelector('#checkout').addEventListener('submit', async event => {
   const form = event.currentTarget;
   const button = form.querySelector('button[type="submit"]');
   const feedback = document.querySelector('#cart-feedback');
-  const customer = String(new FormData(form).get('customer') || '').trim();
-  if (!customer) { feedback.textContent = 'Escribe el nombre del cliente.'; return; }
+  const data = new FormData(form);
+
+  const nombres = String(data.get('nombres') || '').trim();
+  const apellidos = String(data.get('apellidos') || '').trim();
+  const email = String(data.get('email') || '').trim();
+  const phone = String(data.get('phone') || '').trim();
+  const metodoPago = String(data.get('metodoPago') || '').trim();
+
+  if (!nombres || !apellidos || !email) {
+    feedback.textContent = 'Completa nombres, apellidos y correo electrónico.';
+    return;
+  }
 
   const rows = getCartRows();
   if (!rows.length || rows.some(row => !row.product)) {
@@ -470,10 +492,15 @@ document.querySelector('#checkout').addEventListener('submit', async event => {
 
   try {
     const payload = {
-      items: rows.map(row => ({ productId: Number(row.id), quantity: row.quantity })),
-      customerName: customer
+      nombres,
+      apellidos,
+      email,
+      ...(phone ? { phone } : {}),
+      ...(metodoPago ? { metodoPago } : {}),
+      items: rows.map(row => ({ productId: Number(row.id), quantity: row.quantity }))
     };
     const order = await api.apiPost('/orders', payload, {
+      auth: false,
       headers: { 'Idempotency-Key': idempotencyKey }
     });
 
@@ -491,7 +518,8 @@ document.querySelector('#checkout').addEventListener('submit', async event => {
     download.focus();
     toast.textContent = 'Compra registrada.';
   } catch (error) {
-    feedback.textContent = error.message || 'No se pudo registrar la compra.';
+    const firstFieldError = error.fieldErrors && Object.values(error.fieldErrors)[0];
+    feedback.textContent = firstFieldError || error.message || 'No se pudo registrar la compra.';
   } finally {
     button.disabled = false;
   }

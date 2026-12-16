@@ -37,7 +37,7 @@
       <div class="profile">
         <img src="../assets/logo.png" width="60" height="60" alt="">
         <strong>Administración EcoMarket</strong>
-        <span>admin@gamil.com</span>
+        <span id="admin-email"></span>
       </div>
       <nav class="panel-menu" aria-label="Navegación del panel">
         <a href="#resumen" data-panel="resumen">Resumen</a>
@@ -87,8 +87,9 @@
             <thead>
               <tr>
                 <th scope="col">Producto</th>
-                <th scope="col">Categorías</th>
+                <th scope="col">Categoría</th>
                 <th scope="col">Precio</th>
+                <th scope="col">Cantidad</th>
                 <th scope="col">Acciones</th>
               </tr>
             </thead>
@@ -121,13 +122,14 @@
     <form id="product-form" class="admin-form">
       <label>Nombre<input name="name" required maxlength="100"></label>
       <label>Descripción<textarea name="description" required maxlength="500" rows="3"></textarea></label>
-      <label>Precio en COP<input name="price" type="number" required min="1" max="999999999" step="1"></label>
-      <fieldset>
-        <legend>Categorías</legend>
-        <label><input type="checkbox" name="category" value="1"> Hogar</label>
-        <label><input type="checkbox" name="category" value="2"> Cuidado personal</label>
-        <label><input type="checkbox" name="category" value="3"> Alimentos</label>
-      </fieldset>
+        <label>Precio en COP<input name="price" type="number" required min="1" max="999999999" step="1"></label>
+        <label>Cantidad en stock<input name="stock" type="number" required min="0" max="999999" step="1"></label>
+        <fieldset>
+          <legend>Categoría</legend>
+          <label><input type="radio" name="category" value="1" required> Hogar</label>
+          <label><input type="radio" name="category" value="2"> Cuidado personal</label>
+          <label><input type="radio" name="category" value="3"> Alimentos</label>
+        </fieldset>
       <label>URL HTTPS de la imagen (opcional)<input name="image" type="url" maxlength="500"
           placeholder="https://…"></label>
       <p class="note" id="existing-image" hidden>Si dejas la URL vacía, se conserva la imagen actual.</p>
